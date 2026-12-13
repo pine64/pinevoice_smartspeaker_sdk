@@ -1,0 +1,22 @@
+name: voice_dsp
+version: develop
+description: Software AEC/NS/AGC front end for the wake word engine (SpeexDSP based)
+type: common
+tag: voice
+keywords:
+  - dsp
+  - aec
+  - wakeword
+license: Apache license v2.0
+
+depends:
+  - speexdsp: v7.5.y
+
+build_config:
+  include:
+    - include
+  libs:
+    - m
+
+source_file:
+  - "src/*.c"

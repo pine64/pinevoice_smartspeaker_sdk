@@ -14,8 +14,11 @@ build_config:
   include:
     - src
     - MicroSpeechFeatures/include
-  cxxflag: -fno-rtti -O3
-  cflag: -O3
+  # The audio frontend bundles its own kiss_fft, which collides with the
+  # fixed point copy inside the prebuilt speexdsp library (voice_dsp).
+  # Give the frontend's symbols a prefix so both can be linked.
+  cxxflag: -fno-rtti -O3 -Dkiss_fft=mww_kiss_fft -Dkiss_fft_alloc=mww_kiss_fft_alloc -Dkiss_fft_cleanup=mww_kiss_fft_cleanup -Dkiss_fft_next_fast_size=mww_kiss_fft_next_fast_size -Dkiss_fft_stride=mww_kiss_fft_stride -Dkiss_fftr=mww_kiss_fftr -Dkiss_fftr_alloc=mww_kiss_fftr_alloc -Dkiss_fftri=mww_kiss_fftri
+  cflag: -O3 -Dkiss_fft=mww_kiss_fft -Dkiss_fft_alloc=mww_kiss_fft_alloc -Dkiss_fft_cleanup=mww_kiss_fft_cleanup -Dkiss_fft_next_fast_size=mww_kiss_fft_next_fast_size -Dkiss_fft_stride=mww_kiss_fft_stride -Dkiss_fftr=mww_kiss_fftr -Dkiss_fftr_alloc=mww_kiss_fftr_alloc -Dkiss_fftri=mww_kiss_fftri
 
 source_file:
   - src/*.cpp

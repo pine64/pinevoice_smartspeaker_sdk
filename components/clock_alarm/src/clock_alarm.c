@@ -295,7 +295,7 @@ static void clock_timer_callback(void *arg)
             g_clock_alarm_cb(clock_id);
         }
 
-        // update_clock_alarm ·ÅÔÚ callback Ö®ºó£¬½â¾ö callback ÖĞ clock_alarm_get µÃ²»µ½ clock_id ÎÊÌâ
+        // update_clock_alarm æ”¾åœ¨ callback ä¹‹åï¼Œè§£å†³ callback ä¸­ clock_alarm_get å¾—ä¸åˆ° clock_id é—®é¢˜
         update_clock_alarm(clock_id - 1);
     }
 

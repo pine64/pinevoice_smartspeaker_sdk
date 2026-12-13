@@ -1,0 +1,24 @@
+name: esphome_api
+version: develop
+description: ESPHome native API server (Home Assistant voice satellite protocol)
+type: common
+tag: voice
+keywords:
+  - esphome
+  - homeassistant
+  - voice
+license: Apache license v2.0
+
+depends:
+  - mbedtls: v7.5.y
+  - lwip: v7.5.y
+
+build_config:
+  include:
+    - include
+  internal_include:
+    - src
+
+source_file:
+  - "src/*.c"
+  - "port/yoc/*.c"

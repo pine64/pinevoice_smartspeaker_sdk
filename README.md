@@ -6,8 +6,37 @@ This repository contains source code for Pine64's PineVoice. It is based on Bouf
 
 PineVoice's CPU - BL606P, contains three RISC-V cores. We use only two of them, E907 (M0) and C906 (D0). Because of this, this project have two main projects:
 
-- `solutions/pinevoice_fw_e907` - Contains firmware for main processor. It handles WiFi, BT, audio and Wyoming satellite.
-- `solutions/pinevoice_fw_c906` - Contains firmware for algorithm/DSP processor. It's sole purpose is to run algorithms/processing. So it handles local Wake Word detection.
+- `solutions/pinevoice_fw_e907` - Contains firmware for main processor. It handles WiFi, BT, audio and the
+  Home Assistant integration: the device speaks the ESPHome native API (`components/esphome_api`) and behaves
+  like the Home Assistant Voice Preview Edition (voice assistant, media player, timers, wake word selection,
+  LED feedback, button handling) - see `solutions/pinevoice_fw_e907/app/src/satellite`.
+- `solutions/pinevoice_fw_c906` - Contains firmware for algorithm/DSP processor. It runs the audio front end
+  (`components/voice_dsp`: echo cancellation against the playback reference, noise suppression, automatic
+  gain) and the microWakeWord models (okay_nabu, hey_jarvis, hey_mycroft and the internal "stop" word).
+
+Both cores exchange control messages defined in `components/voice_ipc`.
+
+# Home Assistant onboarding
+
+The device advertises `_esphomelib._tcp` via mDNS and is discovered by the ESPHome integration like any
+ESPHome device. It starts unencrypted; when Home Assistant adds it, it provisions a Noise encryption key
+which the firmware stores and requires from then on. A factory reset (hold the centre button for 22 s)
+clears the key together with the other settings.
+
+Entities match the Voice Preview Edition: Mute, Wake sound, Disable physical controls, Timer ringing,
+LED Ring, Wake word sensitivity, Media Player, Button press events and Restart.
+
+## Host tests
+
+The protocol library and the DSP front end have host test suites that need no toolchain:
+
+```sh
+cd components/esphome_api/test/host && cmake -B build && cmake --build build && ctest --test-dir build
+python -m venv .venv && .venv/bin/pip install aioesphomeapi
+.venv/bin/python integration_test.py ./build/server_main   # drives the server with HA's own client library
+
+cd components/voice_dsp/test/host && cmake -B build && cmake --build build && ./build/test_dsp
+```
 
 # Development
 
@@ -105,13 +134,19 @@ sudo apt-get install -y build-essential git clang curl ca-certificates \
   tio zip bash make tar xxd bear python3 python3-pip python3-venv
 ```
 
-Use Python 3.11 for YoC and SCons. 
-It is recommended to use native python3.11 and pip. Using `uv` instead caused issues with scons.
+Use Python 3.10 or 3.11 for YoC and SCons. yoctools pins SCons 3.1.2, which needs two small
+fixes on current Python versions. A standalone interpreter from `uv` works fine, the venv must
+just be created with `--seed` so that `python` and `pip` exist inside it:
 
 ```sh
-python3.11 -m venv .venv
-.venv/bin/pip install yoctools==2.0.40 intelhex prettytable \
-  DecryptLogin selenium disutils scons
+uv python install 3.10
+uv venv --python 3.10 --seed .venv
+.venv/bin/pip install yoctools==2.0.40 intelhex prettytable DecryptLogin selenium disutils
+# SCons 3.1.2 cannot pickle yoctools' post-build hook on Python >= 3.8
+sed -i 's/except (pickle.PicklingError, TypeError):/except (pickle.PicklingError, TypeError, AttributeError):/' \
+  .venv/lib/python3.*/site-packages/SCons/Action.py
+# the board post-build script expects the YoC packer as `product`
+ln -sf product64 .venv/bin/product
 ```
 
 

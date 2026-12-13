@@ -15,8 +15,9 @@
 
 #define TAG "data_input"
 
-#define IPC_CMD_PCM_DATA_SEND        0x11
-#define MIC_DATA_IPC_SERIVCE_ID      0xEE
+#include <voice_ipc.h>
+
+#define MIC_DATA_IPC_SERIVCE_ID      VIPC_SERVICE_ID
 #define PCM_PRIOD_MS 10
 #define PCM_RATE     16000
 #define PCM_CHN      3
@@ -45,6 +46,7 @@ struct pcminput {
 	ipc_t *audio_ipc;
     aos_mutex_t mutex;
 	mic_input_event_t pfunc_event;
+	pcm_input_ctrl_event_t pfunc_ctrl;
 	void *priv;
 	uint8_t pcm_data[(PCM_RATE / 1000) * PCM_PRIOD_MS * (16 / 8 * PCM_CHN)] __attribute__((__aligned__(64)));
 };
@@ -69,6 +71,17 @@ static void _msg_process(ipc_t *ipc, message_t *msg, void *priv)
         	if (self->pfunc_event) {
         		self->pfunc_event(self->priv, PCM_DATA_EVENT, (void *)msg->req_data, msg->req_len);
         	}
+        } break;
+        case VIPC_EVT_WAKE_DETECTED: {
+            /* Wake word with model id and probabilities, replaces the bare KWS_WEAKUP_EVENT. */
+        	if (self->pfunc_event) {
+        		self->pfunc_event(self->priv, VIPC_EVT_WAKE_DETECTED, (void *)msg->req_data, msg->req_len);
+        	}
+        } break;
+        case VIPC_EVT_STATUS: {
+            if (self->pfunc_ctrl) {
+                self->pfunc_ctrl(VIPC_EVT_STATUS, (void *)msg->req_data, msg->req_len);
+            }
         } break;
         default:
             break;
@@ -117,9 +130,25 @@ static int mic_data_ready(void *arg, void *data, size_t rlen)
 
 }
 
+void pcm_input_set_ctrl_event_cb(pcm_input_ctrl_event_t cb)
+{
+    g_pcminput.pfunc_ctrl = cb;
+}
+
+bool pcm_input_is_ready(void)
+{
+    return g_pcminput.audio_ipc != NULL;
+}
+
 int epm_ipc_msg_send(int event, void *data, int len)
 {
     message_t       send_msg;
+
+    /* DataInput_Init runs in the mic task; callers may be earlier than that. */
+    if (!pcm_input_is_ready()) {
+        LOGW(TAG, "ipc not ready, dropping message 0x%x", event);
+        return -1;
+    }
 
     memset(&send_msg, 0, sizeof(message_t));
 
