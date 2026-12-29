@@ -1834,6 +1834,9 @@ BL_Err_Type Audio_ADC_Set_Volume(BL_Fun_Type volumeSyncAllAdc, Audio_ADC_ID_Type
         /*only support 3 adc*/
     }
 
+    /* msp_audio_reg.h: only nine volume bits; higher bits belong to mute ramp. */
+    volume &= AUDIO_ADC_S0_VOLUME_MSK >> AUDIO_ADC_S0_VOLUME_POS;
+
     if (volumeSyncAllAdc) {
         tmpVal = BL_RD_WORD(AUDIO_BASE + 0x408);
         tmpVal = BL_SET_REG_BITS_VAL(tmpVal, AUDIO_ADC_S0_VOLUME, volume);
@@ -2009,6 +2012,9 @@ BL_Err_Type Audio_ADC_Set_Volume_Reg(BL_Fun_Type volumeSyncAllAdc, Audio_ADC_ID_
         /*only support 3 adc*/
     }
 
+    /* msp_audio_reg.h: only nine volume bits; higher bits belong to mute ramp. */
+    volume &= AUDIO_ADC_S0_VOLUME_MSK >> AUDIO_ADC_S0_VOLUME_POS;
+
     if (volumeSyncAllAdc) {
         tmpVal = BL_RD_WORD(AUDIO_BASE + 0x408);
         tmpVal = BL_SET_REG_BITS_VAL(tmpVal, AUDIO_ADC_S0_VOLUME, volume);
@@ -2092,6 +2098,9 @@ BL_Err_Type Audio_ADC_Set_Volume_Block(BL_Fun_Type volumeSyncAllAdc, Audio_ADC_I
         return ERROR;
         /*only support 3 adc*/
     }
+
+    /* msp_audio_reg.h: only nine volume bits; higher bits belong to mute ramp. */
+    volume &= AUDIO_ADC_S0_VOLUME_MSK >> AUDIO_ADC_S0_VOLUME_POS;
 
     if (volumeSyncAllAdc) {
         tmpVal = BL_RD_WORD(AUDIO_BASE + 0x408);

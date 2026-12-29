@@ -19,6 +19,8 @@
 #include <soc.h>
 #include <msp/kernel.h>
 
+#include "codec_volume.h"
+
 #include <xutils/debug.h>
 #include <xutils/mringbuffer.h>
 
@@ -411,21 +413,13 @@ static void _audio_digital_adc(aui_ch_t *context)
     /* unmute all channel */
     Audio_ADC_Set_Mute(ENABLE, 0, AUDIO_UNMUTE);
 
-    //Audio_ADC_Set_Volume(ENABLE, 0, -60);
-#if 1
-    if (g_audio_digital_gain1 < 0) {
-        //正增益*2 ， 负增益*2+512
-        val = g_audio_digital_gain1 * 2 + 512;
-    } else {
-        //正增益*2 ， 负增益*2+512
-        val = g_audio_digital_gain1 * 2;
-    }
-    Audio_ADC_Set_Volume(ENABLE, 0, val);
-#else
-    Audio_ADC_Set_Volume(DISABLE, 0, DEF_AUDIO_DIGITAL_VOLUME_INPUT1);
-    Audio_ADC_Set_Volume(DISABLE, 0, DEF_AUDIO_DIGITAL_VOLUME_INPUT2);
-    Audio_ADC_Set_Volume(DISABLE, 0, DEF_AUDIO_DIGITAL_VOLUME_INPUT3);
-#endif
+    /* Apply half-dB volume steps independently to keep reference gain separate. */
+    val = (uint16_t)(512 + g_audio_digital_gain1 * 2);
+    Audio_ADC_Set_Volume(DISABLE, AUDIO_ADC_0, val);
+    val = (uint16_t)(512 + g_audio_digital_gain2 * 2);
+    Audio_ADC_Set_Volume(DISABLE, AUDIO_ADC_1, val);
+    val = (uint16_t)(512 + g_audio_digital_gain3 * 2);
+    Audio_ADC_Set_Volume(DISABLE, AUDIO_ADC_2, val);
 
     /* disable all rx*/
     _aui_rx_fifo_disable(BL_AUDIO_THREE_CHANNEL);
@@ -1062,13 +1056,8 @@ void cmd_micgain(char *wbuf, int wbuf_len, int argc, char **argv)
             g_audio_digital_gain3 = val;
         }
 
-        if (val < 0) {
-            //正增益*2 ， 负增益*2+512
-            val = val * 2 + 512;
-        } else {
-            //正增益*2 ， 负增益*2+512
-            val = val * 2;
-        }
+        /* Half-dB steps wrap into the nine-bit volume field; unity is raw zero. */
+        val = (uint16_t)(512 + val * 2);
         if (ch == 1) {
             Audio_ADC_Set_Volume(DISABLE, 0, val);
         } else if (ch == 2) {

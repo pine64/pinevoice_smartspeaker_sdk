@@ -65,18 +65,18 @@ int mic_digital_gain_set(int ch, float gaindb);
 int mic_digital_gain_get(int ch, float *gaindb);
 
 /**
-  \brief       Set codec input channel digital gain
-  \param[in]   ch     Codec output channel handle, -1:all ch
-  \param[in]   gaindb    Gain val (db)
-  \return      0-success other-error
+  \brief       Set codec input analog gain.
+  \param[in]   ch       ADC channel 0..2, or -1 for all channels.
+  \param[in]   gaindb   0 dB, or 6..42 dB in 3 dB steps.
+  \return      0 on success, -1 for an invalid channel or gain.
 */
 int mic_analog_gain_set(int ch, float gaindb);
 
 /**
-  \brief       Get codec input channel digital gain
-  \param[in]   ch     Codec output channel handle, -1:all ch
-  \param[in]   gaindb    Gain val (db)
-  \return      0-success other-error
+  \brief       Get codec input analog gain.
+  \param[in]   ch       ADC channel 0..2.
+  \param[out]  gaindb   Gain in dB.
+  \return      0 on success, -1 for an invalid channel or NULL output.
 */
 int mic_analog_gain_get(int ch, float *gaindb);
 
