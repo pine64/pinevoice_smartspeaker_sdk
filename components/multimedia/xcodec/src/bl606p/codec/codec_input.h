@@ -23,8 +23,8 @@ extern "C" {
 #define DEF_AUDIO_ANALOG_GAIN_INPUT2      (33)//33db,   check 0 ? or 6~42(step 3 db)
 #define DEF_AUDIO_ANALOG_GAIN_INPUT3      (0) // 0db,   check 0 ? or 6~42(step 3 db)
 
-#define DEF_AUDIO_DIGITAL_VOLUME_INPUT1   (0)
-#define DEF_AUDIO_DIGITAL_VOLUME_INPUT2   (0)
+#define DEF_AUDIO_DIGITAL_VOLUME_INPUT1   (18) // dB
+#define DEF_AUDIO_DIGITAL_VOLUME_INPUT2   (18) // dB
 #define DEF_AUDIO_DIGITAL_VOLUME_INPUT3   (0)
 
 typedef struct _aui_segment {

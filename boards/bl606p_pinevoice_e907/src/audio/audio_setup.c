@@ -21,6 +21,11 @@ static int g_audio_out_gain[] = { AUIDO_OUT_GAIN, AUIDO_OUT_GAIN };
 /*采集增益配置*/
 extern int mic_analog_gain_set(int ch, float gaindb);
 
+/* codec input analog gain globals, overridden at init (see codec_input.c) */
+extern int g_audio_analog_gain1;
+extern int g_audio_analog_gain2;
+extern int g_audio_analog_gain3;
+
 int board_audio_in_set_gain(int id, int gain)
 {
     if (id < 0 || id >= sizeof(g_audio_in_gain) / sizeof(int)) {
@@ -131,6 +136,12 @@ void board_audio_init(void)
     snd_config.pdm_in_pin = PDM_IN_PIN;
     snd_config.pdm_clk_pin = PDM_CLK_PIN;
     snd_config.pa_pin = PA_PIN;
+
+    /* Sync board gains into codec globals so aui_channel_config()
+     * applies them instead of the driver defaults. */
+    g_audio_analog_gain1 = snd_config.audio_in_gain_list[0];
+    g_audio_analog_gain2 = snd_config.audio_in_gain_list[1];
+    g_audio_analog_gain3 = snd_config.audio_in_gain_list[2];
 
     snd_card_bl606p_register(&snd_config);
 }

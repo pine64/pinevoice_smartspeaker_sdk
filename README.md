@@ -76,7 +76,7 @@ Run it with the repository mounted:
 
 ```sh
 docker run --rm -it --name pinevoice-sdk-build \
-  -v "$PWD:/workspace" \
+  -v "$PWD:/workspace:z" \
   -w /workspace \
   pinevoice-sdk bash
 ```
@@ -86,12 +86,19 @@ If the container will be used for flashing, add the serial device:
 ```sh
 docker run --rm -it --name pinevoice-sdk-build \
   --device=/dev/ttyACM0 \
-  -v "$PWD:/workspace" \
+  -v "$PWD:/workspace:z" \
   -w /workspace \
   pinevoice-sdk bash
 ```
 
 The `--device` option is required for flashing or using `tio` from Docker. It is not needed for compilation.
+
+Download the flash tool inside the container (it is not tracked by Git):
+
+```sh
+docker run --rm -v "$PWD:/workspace:z" -w /workspace pinevoice-sdk bash -c \
+  "mkdir -p tools/flashtool && curl -fsSL http://files.pine64.org/tools/bouffalo/bflb_flashtool_bl606p_v190.tar.gz | tar xz -C tools/flashtool && chmod +x tools/flashtool/bflb_iot_tool-ubuntu"
+```
 
 ## Native build setup
 
