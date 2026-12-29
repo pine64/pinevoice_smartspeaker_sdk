@@ -1,0 +1,40 @@
+name: Firmware
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build SDK image
+        run: podman build -t pinevoice-sdk .devcontainer
+
+      - name: Download BL606P flash tool
+        shell: bash
+        run: |
+          mkdir -p tools/flashtool
+          curl -fsSL --retry 3 --max-time 180 https://files.pine64.org/tools/bouffalo/bflb_flashtool_bl606p_v190.tar.gz |
+            tar xz -C tools/flashtool
+          chmod +x tools/flashtool/bflb_iot_tool-ubuntu
+
+      - name: Package firmware
+        run: |
+          podman run --rm --userns=keep-id:uid=1000,gid=1000 \
+            -v "$GITHUB_WORKSPACE:/workspace" pinevoice-sdk ./package.sh
+          echo "firmware=firmware_$(git rev-parse --short=10 HEAD).zip" >> "$GITHUB_OUTPUT"
+        id: package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.package.outputs.firmware }}
+          archive: false
+          if-no-files-found: error
