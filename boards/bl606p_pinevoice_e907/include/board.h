@@ -32,6 +32,12 @@ void board_init(void);
 
 void board_app_init(void);
 
+/* Hardware microphone mute latch (status on GPIO18, toggled via GPIO17). */
+typedef void (*board_mute_cb_t)(int muted);
+void board_mute_register_cb(board_mute_cb_t cb);
+int  board_mute_get(void);
+void board_mute_toggle(void);
+
 #ifdef CONFIG_BOARD_AUDIO
 #include "audio/board_audio.h"
 #endif

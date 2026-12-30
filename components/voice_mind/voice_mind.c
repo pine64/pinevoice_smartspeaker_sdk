@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <aos/aos.h>
 #include <aos/kernel.h>
 #include <ulog/ulog.h>
@@ -34,10 +35,19 @@ volatile uint8_t g_pcm_debug_flag = 0;
 
 static void _mic_input_event(void *priv, int evt, void *data, int size)
 {
-	mic_kws_t      result    = { MIC_WAKEUP_TYPE_NONE, 0, 0, 0, "tian mao jing ling"};
+	mic_kws_t      result    = { MIC_WAKEUP_TYPE_NONE, 0, 0, 0, "" };
 
-	if (evt == KWS_WEAKUP_EVENT) {
-		// TODO: gamiee, g_voice_priv.state = VOICE_STATE_BUSY;
+	if (evt == VIPC_EVT_WAKE_DETECTED && data && size >= (int)sizeof(struct vipc_wake_detected)) {
+		/* Wake word from the algorithm core: slot, probabilities and model id. */
+		struct vipc_wake_detected *wd = data;
+
+		result.type  = MIC_WAKEUP_TYPE_CMD;
+		result.id    = wd->slot;
+		result.score = wd->average_probability;
+		strncpy(result.word, wd->id, sizeof(result.word) - 1);
+		result.word[sizeof(result.word) - 1] = '\0';
+		g_voice_priv.event_cb(g_voice_priv.mic, MIC_EVENT_SESSION_START, (void *)&result, sizeof(mic_kws_t));
+	} else if (evt == KWS_WEAKUP_EVENT) {
 		g_voice_priv.event_cb(g_voice_priv.mic, MIC_EVENT_SESSION_START, (void *)&result, sizeof(mic_kws_t));
 #if DEBUG_DUMP_PCM_DATA
 		g_asr_pcm_len = 0;

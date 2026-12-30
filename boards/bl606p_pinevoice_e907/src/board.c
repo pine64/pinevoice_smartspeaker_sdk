@@ -116,6 +116,28 @@ void board_init(void)
 #define MUTE_STATUS_OD_VALID      (1)   // MUTE_STATUS_OD H <--- MUTE LED OFF
 #define MUTE_STATUS_OD_PIN        (18)
 #define MUTE_SET_LV_PIN           (17)
+
+static board_mute_cb_t g_mute_cb;
+static volatile int g_mute_state = MUTE_STATUS_OD_VALID;
+
+void board_mute_register_cb(board_mute_cb_t cb)
+{
+    g_mute_cb = cb;
+}
+
+int board_mute_get(void)
+{
+    return g_mute_state != MUTE_STATUS_OD_VALID;
+}
+
+/* The mute latch toggles on a low pulse; the state task picks up the new level. */
+void board_mute_toggle(void)
+{
+    bl_gpio_output_set(MUTE_SET_LV_PIN, 0);
+    aos_msleep(5);
+    bl_gpio_output_set(MUTE_SET_LV_PIN, 1);
+}
+
 void mutekey_task_entry(void *arg)
 {
     int mute_state = MUTE_STATUS_OD_VALID;
@@ -143,6 +165,8 @@ void mutekey_task_entry(void *arg)
         bl_gpio_output_set(MUTE_SET_LV_PIN, 1);
     }
 
+    g_mute_state = mute_state;
+
     /* config */
     while (1) {
         value = bl_gpio_input_get_value(MUTE_STATUS_OD_PIN);
@@ -150,10 +174,15 @@ void mutekey_task_entry(void *arg)
             press_tmp++;
             if (press_tmp >= 10) {
                 mute_state = value;
+                g_mute_state = mute_state;
                 if (app_sys_get_boot_reason() != BOOT_REASON_FACTORY_MODE) {
                     aos_kv_setint("MUTE_STATE", mute_state);
                 } 
                 printf("msp kv mute state:%d\r\n", mute_state);
+
+                if (g_mute_cb) {
+                    g_mute_cb(mute_state != MUTE_STATUS_OD_VALID);
+                }
             }
         } else {
             press_tmp = 0;

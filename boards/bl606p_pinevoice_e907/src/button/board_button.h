@@ -32,6 +32,11 @@
 #define KEY_MSG_COUNT       12
 #define KEY_MSG_VOL_UP_0    13
 #define KEY_MSG_VOL_DOWN_0  14
+#define KEY_MSG_PLAY_DOWN   15 /* centre button pressed (edge) */
+#define KEY_MSG_PLAY_DOUBLE 16
+#define KEY_MSG_PLAY_TRIPLE 17
+#define KEY_MSG_PLAY_LONG   18 /* centre button held >= 1 s */
+#define KEY_MSG_PLAY_HOLD10 19 /* centre button held >= 10 s (factory reset warning) */
 
 /**
  * 按键初始化

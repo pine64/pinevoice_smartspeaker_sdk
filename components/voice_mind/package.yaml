@@ -36,6 +36,9 @@ license: APACHE                                     # <可选项> 源代码的�
 #     - yyy                                #   -lyyy
 #   libpath:                               # 指定静态库所在的路径（相对于该组件路径）
 #     - libs                               #   -Llibs
+depends:
+  - voice_ipc: develop
+
 build_config:
   cflag: "-Wno-nonnull-compare"                             # C 编译器所需要要的编译参数
 
